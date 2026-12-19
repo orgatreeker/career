@@ -4,40 +4,7 @@ const unit = () => parseInt(getComputedStyle(document.documentElement).getProper
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pen = c => (x, y, w, h, f) => { c.fillStyle = C[f] || f; c.fillRect(Math.round(x), Math.round(y), w, h); };
 const stamp = (c, rows, x, y, flip) => rows.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { c.fillStyle = C[q]; c.fillRect(Math.round(x) + (flip ? r.length - 1 - i : i), Math.round(y) + j, 1, 1); } }));
-const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const dither = (x, y, v) => v * 16 > B[(x & 3) + (y & 3) * 4] + .5;
 const palm = ['...nn..nn....', '.nnnnnnnnnn..', 'nn.ngnnngn.n.', 'n..nn.tn.nn..', '..n...t...n..', '......t......', '.....tt......', '.....t.......', '.....t.......', '....tt.......', '....t........'];
-
-// Sunset sea behind the portrait
-(() => {
-  const cv = document.getElementById('sea'), hero = cv.parentElement; let W, H, sx, sy, hz, base;
-  function paint() {
-    const u = unit(); W = Math.ceil(hero.clientWidth / u); H = Math.ceil(hero.clientHeight / u);
-    cv.width = W; cv.height = H; cv.style.width = W * u + 'px'; cv.style.height = H * u + 'px';
-    const c = cv.getContext('2d'), r = pen(c), narrow = innerWidth <= 860;
-    hz = narrow ? H - 46 : Math.round(H * .83); sx = narrow ? Math.round(W * .5) : Math.round(W - 62); sy = narrow ? H - 78 : Math.round(H * .46);
-    const R = narrow ? 52 : 60;
-    for (let y = 0; y < hz; y++) for (let x = 0; x < W; x++) {
-      let f = dither(x, y, Math.max(0, (y / hz - .76) * 2.2)) ? 'l' : 'p';
-      const q = Math.hypot(x - sx, y - sy);
-      if (q < R) f = dither(x, y, (y - (sy - R)) / (2 * R) * .9) ? 'y' : 'o';
-      c.fillStyle = C[f]; c.fillRect(x, y, 1, 1);
-    }
-    const isle = (x0, w, h) => { for (let i = 0; i < w; i++) { const k = Math.round(h * Math.pow(Math.sin(Math.PI * i / w), .7)); r(x0 + i, hz - k, 1, k, 'g'); if (k > 2 && i % 3) r(x0 + i, hz - k, 1, 1, 'n'); } };
-    const ix = narrow ? 2 : Math.round(W * .37); isle(ix, 46, 7); isle(ix + 30, narrow ? 20 : 48, 4); stamp(c, palm, ix + 12, hz - 17); stamp(c, palm, ix + 27, hz - 15, true);
-    for (let y = hz; y < H; y++) for (let x = 0; x < W; x++) { c.fillStyle = dither(x, y, (y - hz) / (H - hz) * .8) ? C.r : C.m; c.fillRect(x, y, 1, 1); }
-    base = c.getImageData(0, 0, W, H); waves(0);
-  }
-  function waves(t) {
-    const c = cv.getContext('2d'); c.putImageData(base, 0, 0);
-    for (let y = hz + 1; y < H; y += 3) for (let k = 0; k < W / 22; k++) {
-      const seed = (y * 73 + k * 131) % 97, x = (seed * 7 + k * 22 + Math.round(t * (1 + (y - hz) / 18)) + y) % (W + 10) - 8, near = Math.abs(x - sx) < 40;
-      c.fillStyle = near ? C.o : seed % 3 ? C.p : C.l; c.fillRect(x, y, 2 + seed % 6, 1);
-    }
-  }
-  paint(); let w0 = innerWidth, t = 0; addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; paint(); } });
-  if (!still) { let on = true; new IntersectionObserver(e => on = e[0].isIntersecting).observe(hero); setInterval(() => on && waves(++t), 260); }
-})();
 
 // Walk through the timeline
 (() => {
@@ -81,29 +48,6 @@ const palm = ['...nn..nn....', '.nnnnnnnnnn..', 'nn.ngnnngn.n.', 'n..nn.tn.nn..'
   addEventListener('pointermove', e => { if (drag) list.scrollLeft = drag[1] - (e.clientX - drag[0]); });
   addEventListener('pointerup', () => { if (drag) { drag = null; go(at()); setTimeout(() => list.style.scrollSnapType = '', 600); } });
   size(); draw(false); btn(); addEventListener('resize', () => { size(); draw(false); });
-})();
-
-// Necklace: 191 beads, 75 in pink
-(() => {
-  const c = document.getElementById('strand').getContext('2d'), r = pen(c); let n = 0;
-  [[49, 27, 32], [63, 15, 56], [79, 2, 92]].forEach(([count, x0, drop]) => {
-    const at = t => [x0 + (124 - 2 * x0) * t, 1 + drop * (1 - Math.pow(Math.abs(2 * t - 1), 2.6))], L = [[0, at(0)]]; let len = 0;
-    for (let i = 1; i <= 900; i++) { const p = at(i / 900), q = L[i - 1][1]; len += Math.hypot(p[0] - q[0], p[1] - q[1]); L.push([len, p]); }
-    for (let i = 0, j = 0; i < count; i++) { while (j < 900 && L[j][0] < i * len / (count - 1) - .01) j++; const [x, y] = L[j][1], mine = n++ < 75; r(x, y, 3, 3, mine ? 'r' : 'g'); r(x + 1, y + 1, 1, 1, mine ? 'p' : 'w'); if (mine) r(x, y, 1, 1, 'p'); }
-  });
-})();
-
-// 579 squares of about 1,678 views. One of them is followers.
-(() => {
-  const cv = document.getElementById('crowd'), n = 579;
-  const paint = () => { const cols = innerWidth <= 860 ? 26 : 66, rows = Math.ceil(n / cols); cv.width = cols * 6 - 1; cv.height = rows * 6 - 1; const r = pen(cv.getContext('2d')); for (let i = 0; i < n; i++) { const x = i % cols * 6, y = Math.floor(i / cols) * 6; r(x, y, 5, 5, i ? 'g' : 'r'); if (i) r(x + 1, y + 1, 1, 1, 'n'); } };
-  paint(); addEventListener('resize', paint);
-})();
-
-// 100 envelopes of 100 emails
-(() => {
-  const r = pen(document.getElementById('mail').getContext('2d'));
-  for (let i = 0; i < 100; i++) { const x = i % 10 * 13, y = Math.floor(i / 10) * 9; r(x, y, 11, 7, 'l'); r(x, y, 11, 1, 'g'); r(x, y + 6, 11, 1, 'g'); r(x, y, 1, 7, 'g'); r(x + 10, y, 1, 7, 'g'); [1, 2, 3, 4].forEach(k => { r(x + k, y + k, 1, 1, 'g'); r(x + 10 - k, y + k, 1, 1, 'g'); }); r(x + 5, y + 4, 1, 1, 'r'); }
 })();
 
 // Reel walkthrough
