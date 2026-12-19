@@ -18,32 +18,76 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<a class="skip" href="#dance">Skip to my work</a>
+<a class="skip" href="#work">Skip to my work</a>
+<nav class="bar" aria-label="Sections">
+  <a class="me-link" href="#main">Gopal</a>
+  <a href="#work">Work</a>
+  <a href="#reels">Reels</a>
+  <a href="#apps">Apps</a>
+  <a href="#about">About</a>
+  <a href="#hello">Contact</a>
+</nav>
+<i id="sv" aria-hidden="true"></i>
 <div id="bg" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <main id="main">
 <section class="ch hero" data-shape="face" data-bg="#f7bed2" style="--bg:#f7bed2">
-  <nav class="top" aria-label="Sections">
-    <a href="#pages">Pages</a>
-    <a href="#apps">Apps</a>
-    <a href="#business">Business</a>
-    <a href="#story">Story</a>
-    <a href="#hello">Say hello</a>
-  </nav>
   <h1 class="giant"><span>Gopal</span> <span>Halder</span></h1>
   <img class="me" src="/assets/gopal.png" width="112" height="101" alt="Portrait of Gopal Halder, smiling, made of small blocks">
   <p class="say">I grow pages, build apps and start things. This is my life so far, told with about 7,000 blocks.</p>
-  <p class="hint">Scroll to take me apart</p>
+  <p class="hint">Scroll to see my work</p>
 </section>
 
-<section class="ch light" id="dance" data-shape="wave" data-bg="#063322" data-side="r" style="--bg:#063322">
+<section class="work solid" id="work">
+  <h2>My work</h2>
+  <ul class="items">
+    <li><a href="#views"><span class="pic top"><img src="/shots/week.webp" alt="" loading="lazy"></span><b>gini_hal</b><span>971,327 views in seven days</span></a></li>
+    <li><a href="#reels"><span class="pic mid"><img src="/reels/dentist.webp" alt="" loading="lazy"></span><b>Budget Reels</b><span>I write, cut and post them</span></a></li>
+    <li><a href="#pages"><span class="pic low"><img src="/shots/dejamarc.webp" alt="" loading="lazy"></span><b>Jewellery page</b><span>75,000 followers, then sold</span></a></li>
+    <li><a href="#template"><span class="pic fit"><img src="/shots/sales.webp" alt="" loading="lazy"></span><b>Budget template</b><span>₹2,04,772 in sales</span></a></li>
+    <li><a href="#apps"><span class="pic "><img src="/shots/budget.webp" alt="" loading="lazy"></span><b>Orgatreeker</b><span>A budgeting app for phone and web</span></a></li>
+    <li><a href="#tools"><span class="pic "><img src="/shots/yt1.webp" alt="" loading="lazy"></span><b>YouTube video engine</b><span>From search topic to thumbnail</span></a></li>
+    <li><a href="/money-check/"><span class="pic "><img src="/shots/check.webp" alt="" loading="lazy"></span><b>Money check</b><span>A tool you can try now</span></a></li>
+    <li><a href="#business"><span class="pic px"><img src="/shots/mail.png" alt="" loading="lazy"></span><b>GreatB2B</b><span>My own business</span></a></li>
+  </ul>
+</section>
+
+<section class="ch " id="views" data-shape="towers" data-bg="#ffffff" data-side="r" style="--bg:#ffffff">
   <div class="pin"><div class="card">
-    <h2>First I danced. Then I did the maths.</h2>
-    <p>I grew up learning Bharatanatyam, where your job is to keep a whole room watching. Then I took a degree in mathematics, where you have to prove every line.</p>
-    <p>Everything below uses both.</p>
+    <p class="big"><b data-n="971327">971,327</b></p>
+    <h2>views in seven days</h2>
+    <p>That's <a href="https://www.instagram.com/gini_hal/">gini_hal</a>, the page I started from zero, in one week of December 2026. It had 461 followers.</p>
+    <p class="key">These blocks are all of those views. The tall tower is one Reel with 618,000. The next had 337,000. The <span id="pinkcount">13</span> pink blocks in front are the people who already followed me. Everyone else was a stranger.</p>
+    <p><button class="proof" type="button" data-img="/shots/week.webp" data-alt="Instagram dashboard, 11 to 17 December 2026: 1,678 follower views and 969,595 non-follower views">See the dashboard</button></p>
   </div></div>
 </section>
+<section class="reel solid" id="reels">
+  <div class="reelhead">
+    <h2>Watch a Reel the way I build it</h2>
+    <p>Press play. The notes change with the video and tell you what each part is for. Two posts of this Reel reached 618,000 and 337,000 views in the same week.</p>
+  </div>
+  <div class="stage">
+    <div class="phone"><video id="vid" src="/reels/dentist.mp4" poster="/reels/dentist.webp" playsinline preload="metadata" aria-label="Reel in Hindi: How I budget my 3,00,000 rupee salary, as a dentist in Mumbai"></video><button type="button" id="cover" aria-label="Play the Reel"><span></span></button></div>
+    <div class="notes">
+      <p class="clock"><span id="sec">0</span> seconds in</p>
+      <div aria-live="polite"><h3 id="bt"></h3><p id="bp"></p></div>
+      <div class="ctl">
+        <button id="play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" max="43" step="0.1" value="0" aria-label="Position in the Reel, in seconds">
+      </div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+  </div>
+  <h3 class="morehead">More Reels I made</h3>
+  <ul class="shelf">
+    <li><button type="button" class="tap"><video src="/reels/husband.mp4" poster="/reels/husband.webp" muted loop playsinline preload="none" aria-label="Husband and wife salary"></video><span>Tap for sound</span></button><b>Husband and wife salary</b><p>In Hindi. Two salaries on screen, so couples send it to each other.</p></li>
+    <li><button type="button" class="tap"><video src="/reels/payday.mp4" poster="/reels/payday.webp" muted loop playsinline preload="none" aria-label="Payday routine"></video><span>Tap for sound</span></button><b>Payday routine</b><p>In English, for viewers in the US. Same idea, new numbers.</p></li>
+    <li><button type="button" class="tap"><video src="/reels/save.mp4" poster="/reels/save.webp" muted loop playsinline preload="none" aria-label="Save more, stress less"></video><span>Tap for sound</span></button><b>Save more, stress less</b><p>In English. A freelancer budgets a $7,500 month.</p></li>
+  </ul>
+  <p class="small">I write the scripts and edit the Reels. The people talking are characters, and some opening clips come from other creators.</p>
+</section>
+
 <section class="ch " id="pages" data-shape="beads" data-bg="#ffeef4" data-side="r" style="--bg:#ffeef4">
   <div class="pin"><div class="card">
     <p class="big"><b data-n="75000">75,000</b></p>
@@ -51,6 +95,7 @@
     <p>At 17 I started a jewellery page. I noticed that people didn't share pretty rings. They shared pieces that meant something, like jewellery made to remember a baby or a parent. So I built the page around those.</p>
     <p>It sold $2,000 of products. Then an Australian jewellery company bought the page for another $2,000.</p>
     <p class="key">Each bead is 1,000 followers. The 75 pink ones are mine. The rest came after the sale, and it's now <a href="https://www.instagram.com/dejamarc/">Deja Marc</a>.</p>
+    <p><button class="proof" type="button" data-img="/shots/dejamarc.webp" data-alt="The Deja Marc Instagram page today, with 191K followers">See the page today</button></p>
   </div></div>
 </section>
 <section class="ch light" id="template" data-shape="coin" data-bg="#d10f5f" data-side="l" style="--bg:#d10f5f">
@@ -59,59 +104,32 @@
     <h2>rupees from one template</h2>
     <p>Orgatreeker was a finance page with no face on it. I wrote the scripts, cut the Reels, made the AI voices and sold one budgeting template. It reached 30,000 followers, and its top Reel got 3.5 million views.</p>
     <p>Instagram closed it in June 2026, most likely because I used automated replies. I learned not to build everything on one tool, and started again from zero.</p>
+    <p><button class="proof" type="button" data-img="/shots/sales.webp" data-alt="Earnings chart showing lifetime earnings of 2,04,772 rupees">See the sales</button></p>
   </div></div>
 </section>
-<section class="ch " id="views" data-shape="towers" data-bg="#ffffff" data-side="r" style="--bg:#ffffff">
-  <div class="pin"><div class="card">
-    <p class="big"><b data-n="971327">971,327</b></p>
-    <h2>views in seven days</h2>
-    <p>That's <a href="https://www.instagram.com/gini_hal/">gini_hal</a>, the page I started from zero, in one week of December 2026. It had 461 followers.</p>
-    <p class="key">These blocks are all of those views. The tall tower is one Reel with 618,000. The next had 337,000. The <span id="pinkcount">13</span> pink blocks in front are the people who already followed me. Everyone else was a stranger.</p>
-  </div></div>
-</section>
-<section class="reel solid" id="reel">
-  <div class="reelhead">
-    <h2>Drag through one of my Reels</h2>
-    <p>This is the format behind "How I budget my ₹3,00,000 salary". I've redrawn it here with simple graphics and example amounts, so you can see what each second is for.</p>
-  </div>
-  <div class="stage">
-    <div class="phone" id="phone" aria-hidden="true">
-      <div class="scene s0"><p>How I budget my<br>₹3,00,000 salary</p><small>as a dentist in Mumbai</small></div>
-      <div class="scene s1"><span class="cut c1">Clinic, 8 am</span><span class="cut c2">Metro home</span><span class="cut c3">Payday</span></div>
-      <div class="scene s2">
-        <div class="sheet"><div class="sheethead"><span>December</span><span id="left">₹3,00,000</span></div><ul id="rows"></ul></div>
-        <p id="cap"></p>
-      </div>
-      <div class="scene s5"><p>The template<br>is in my bio</p></div>
-      <div class="prog"><i id="prog"></i></div>
-    </div>
-    <div class="notes">
-      <p class="clock"><span id="sec">0</span> seconds in</p>
-      <div aria-live="polite"><h3 id="bt"></h3><p id="bp"></p></div>
-      <div class="ctl">
-        <button id="play" type="button">Play</button>
-        <input id="scrub" type="range" min="0" max="41" step="0.1" value="0" aria-label="Position in the Reel, in seconds">
-      </div>
-      <div class="ticks" id="ticks"></div>
-    </div>
-  </div>
-</section>
-
 <section class="ch " id="apps" data-shape="phone" data-bg="#e9b44c" data-side="l" style="--bg:#e9b44c">
   <div class="pin"><div class="card">
     <p class="big"><b data-n="320">320</b></p>
     <h2>versions of one app</h2>
     <p>I wanted a better way to budget, so I built Orgatreeker. You add your income, split it into needs, wants and savings, and see each month as a chart.</p>
-    <p>It began in July 2025 as a small iPhone app in Swift. I rebuilt it in React Native so it could run on Android too. I don't have a computer science degree. I have ideas and AI coding tools, and I keep going until it works.</p>
+    <p>It began in July 2025 as a small iPhone app in Swift. I rebuilt it in React Native so it could run on Android too.</p>
+    <p>I don't have a computer science degree. I use AI coding tools, and I keep going until it works.</p>
   </div></div>
 </section>
-<section class="more solid">
-  <h2>Other things I built</h2>
-  <div class="tools">
-    <article><img class="px" src="/assets/laptop.png" width="84" height="56" alt=""><h3>Orgatreeker for the web</h3><p>The same idea in a browser, with sign-in and paid subscriptions. It asks about your income, rent and debt, then suggests a split that fits. Built with Next.js and Supabase.</p></article>
-    <article><img class="px" src="/assets/audit.png" width="64" height="56" alt=""><h3>Money check for live calls</h3><p>You type in someone's spending while you talk to them. It shows where the money goes, and what they could save in a year if they changed it. Built with React.</p></article>
-    <article><img class="px" src="/assets/clapper.png" width="68" height="54" alt=""><h3>YouTube video engine</h3><p>It picks the next topic from real search numbers, then prepares the title, script, description and thumbnail. I made it so one person could run a channel.</p></article>
-  </div>
+<section class="more solid" id="tools">
+  <h2>More things I built</h2>
+  <article class="show">
+    <button class="proof shot" type="button" data-img="/shots/dashboard.webp" data-alt="Orgatreeker web app dashboard with income, expenses and savings for September 2025"><img src="/shots/dashboard.webp" alt="Orgatreeker web app dashboard" loading="lazy"></button>
+    <div><h3>Orgatreeker for the web</h3><p>The same budgeting idea in a browser, with sign-in and paid subscriptions. It asks about your income, rent and debt, then suggests a split that fits. Built with Next.js and Supabase.</p></div>
+  </article>
+  <article class="show flip">
+    <a class="shot" href="/money-check/"><img src="/shots/check.webp" alt="Money check tool with a health score and expense breakdown" loading="lazy"></a>
+    <div><h3>Money check for live calls</h3><p>You type in someone's spending while you talk to them. It shows where the money goes, and what they could save in a year if they changed it.</p><p><a class="go" href="/money-check/">Try it yourself</a></p></div>
+  </article>
+  <article class="show">
+    <div class="trio"><img src="/shots/yt1.webp" alt="Thumbnail: 0 dollars, nothing left over" loading="lazy"><img src="/shots/yt2.webp" alt="Thumbnail: 1 column your sheet is missing" loading="lazy"><img src="/shots/yt3.webp" alt="Thumbnail: 200 dollars gone every month" loading="lazy"></div>
+    <div><h3>YouTube video engine</h3><p>It picks the next topic from real search numbers, then prepares the title, script, description and thumbnail. These three thumbnails came out of it.</p><p><a class="go" href="https://www.youtube.com/@orgatreeker">See the channel</a></p></div>
+  </article>
 </section>
 
 <section class="ch light" id="business" data-shape="mail" data-bg="#0a4a33" data-side="r" style="--bg:#0a4a33">
@@ -121,6 +139,13 @@
     <p>GreatB2B is my own business. I find companies at the moment they need something. They just raised money, filed a trademark or lost a bid. Then I write to the right person, with a reason to care.</p>
     <p>I partnered with a packaging maker in Europe, booked calls for KlientBoost's sales team, and built a research system that once read 643 job posts for about 35 cents.</p>
     <p class="key">Each envelope is 100 emails.</p>
+  </div></div>
+</section>
+<section class="ch light" id="about" data-shape="wave" data-bg="#063322" data-side="r" style="--bg:#063322">
+  <div class="pin"><div class="card">
+    <h2>First I danced. Then I did the maths.</h2>
+    <p>I grew up learning Bharatanatyam, where your job is to keep a whole room watching. Then I took a degree in mathematics, where you have to prove every line.</p>
+    <p>All my work uses both.</p>
   </div></div>
 </section>
 <section class="walk solid" id="path-so-far">
@@ -188,6 +213,7 @@
   </div></div>
 </section>
 </main>
+<dialog id="box"><button type="button" id="shut">Close</button><img id="big" alt=""></dialog>
 <script src="/script.js" defer></script>
 <script src="/blocks.js" defer></script>
 </body>

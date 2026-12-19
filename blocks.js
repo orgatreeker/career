@@ -92,7 +92,9 @@
     float f=exp(-dot(q-M,q-M)/230.)*mf; p.z+=f*(5.+16.*r); 
     vec2 w=q-bm; float e=exp(-dot(w,w)/2600.)*bf; p+=e*vec3(normalize(w+.01)*(18.+40.*r),30.+70.*r2);
     mat3 sp=rot(normalize(dir+.01),air*5.+e*4.);
-    vec3 o=sp*mix(RA*(v*EA*S.x),RB*(v*EB*S.y),k)*(1.+f*.28), nn=sp*mix(RA*n,RB*n,k);
+    vec3 ey=sh>.5?vec3(-.34,.42,1.):vec3(0.,0.,300.)-p; mat3 ax=sp*mat3(mix(RA[0],RB[0],k),mix(RA[1],RB[1],k),mix(RA[2],RB[2],k));
+    vec3 g=vec3(dot(ax[0],ey)<0.?-1.:1.,dot(ax[1],ey)<0.?-1.:1.,dot(ax[2],ey)<0.?-1.:1.), vv=v*g;
+    vec3 o=sp*mix(RA*(vv*EA*S.x),RB*(vv*EB*S.y),k)*(1.+f*.28), nn=ax*(n*g);
     p+=o;
     if(sh>.5){ p+=vec3(.34,-.42,-1.)*(p.z+62.); }
     float li=.6+.46*max(dot(normalize(nn),normalize(vec3(-.32,.5,.95))),0.); 
@@ -103,40 +105,42 @@
   precision mediump float; in vec3 c; uniform float sh; uniform vec4 sc; out vec4 o; void main(){ o=sh>.5?sc:vec4(min(c,1.),1.); }`;
   const pr = gl.createProgram(); for (const [ty, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return; } gl.attachShader(pr, s); }
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return; } gl.useProgram(pr); const U = {}; for (const u of ['RA', 'RB', 'OA', 'OB', 'EA', 'EB', 'V', 'S', 'W', 'M', 't', 'T', 'mf', 'bf', 'sh', 'fl', 'bm', 'sc']) U[u] = gl.getUniformLocation(pr, u);
-  const cube = []; for (const ax of [0, 1, 2]) for (const s of [-1, 1]) { const n = [0, 0, 0]; n[ax] = s; const q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [i, j] of q) { const p = [0, 0, 0]; p[ax] = s * .5; p[(ax + 1) % 3] = i * .5; p[(ax + 2) % 3] = j * .5 * s; cube.push(...p, ...n); } }
+  const cube = []; for (const ax of [0, 1, 2]) for (const s of [1]) { const n = [0, 0, 0]; n[ax] = s; const q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [i, j] of q) { const p = [0, 0, 0]; p[ax] = s * .5; p[(ax + 1) % 3] = i * .5; p[(ax + 2) % 3] = j * .5 * s; cube.push(...p, ...n); } }
   const cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cube), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
   for (const i of [2, 3, 4, 5]) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
   const bind = (k, p, c) => { gl.bindBuffer(gl.ARRAY_BUFFER, bufs[k][0]); gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bufs[k][1]); gl.vertexAttribPointer(c, 3, gl.UNSIGNED_BYTE, true, 4, 0); };
-  gl.enable(gl.CULL_FACE); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
   // ---- page
   const ch = [...document.querySelectorAll('.ch')].map(e => ({ e, k: e.dataset.shape, bg: hex(e.dataset.bg), big: e.querySelector('.big b'), hero: e.classList.contains('hero'), end: e.classList.contains('end') }));
-  const bgEl = document.getElementById('bg'), nm = [...document.querySelectorAll('.giant span')], VH = 150; let vw, vh, AW, narrow, sayH = 0, low = 0, slow = 0;
-  const size = () => { vw = root.clientWidth; vh = cv.clientHeight; const d = low ? 1 : Math.min(devicePixelRatio || 1, vw > 1500 ? 1.5 : 2); cv.width = vw * d; cv.height = vh * d; gl.viewport(0, 0, cv.width, cv.height); AW = VH * vw / vh; narrow = vw <= 860; sayH = document.querySelector('.say').offsetHeight; ch.forEach(c => { const r = c.e.getBoundingClientRect(); c.top = r.top + scrollY; c.h = r.height; const k = c.e.querySelector('.card'); c.card = k ? k.offsetHeight : 0; }); };
+  const bgEl = document.getElementById('bg'), nm = [...document.querySelectorAll('.giant span')], VH = 150, NAV = 56; let vw, vh, AW, narrow, sayH = 0, sv = 0, low = 0, slow = 0;
+  const size = () => { vw = root.clientWidth; vh = cv.clientHeight; sv = document.getElementById('sv').offsetHeight || vh; const d = low ? 1 : Math.min(devicePixelRatio || 1, vw > 1500 ? 1.5 : 2); cv.width = vw * d; cv.height = vh * d; gl.viewport(0, 0, cv.width, cv.height); AW = VH * vw / vh; narrow = vw <= 860; sayH = document.querySelector('.say').offsetHeight; ch.forEach(c => { const r = c.e.getBoundingClientRect(); c.top = r.top + scrollY; c.h = r.height; const k = c.e.querySelector('.card'); c.card = k ? k.offsetHeight : 0; }); };
   const R = (y, x) => { const a = Math.cos(y), b = Math.sin(y), c = Math.cos(x), d = Math.sin(x); return [a, d * b, -c * b, 0, c, d, b, -d * a, c * a]; };
   const place = c => {
     const l = look[c.k]; let s, x = 0, y = 0;
-    if (c.hero) { s = narrow ? Math.min(AW * 1.16 / l.w, VH * .62 / l.h) : Math.min(AW * .62 / l.w, VH * .86 / l.h); y = -VH / 2 + l.h * s / 2 - 2 * s + (narrow ? sayH / vh * VH : 0); }
-    else if (narrow) { const free = (vh - c.card - 26) / vh * VH; s = Math.min(AW * .84 / l.w, free * .8 / l.h); y = VH / 2 - free * .5; }
-    else { s = Math.min(AW * .42 / l.w, VH * .8 / l.h); x = AW * (c.e.dataset.side === 'l' ? -.235 : .235); }
+    const at = px => VH / 2 - px / vh * VH, see = sv / vh * VH;
+    if (c.hero) { s = narrow ? Math.min(AW * 1.1 / l.w, (sv - sayH - NAV) / vh * VH * .66 / l.h) : Math.min(AW * .62 / l.w, see * .84 / l.h); y = at(sv - (narrow ? sayH : 0)) + l.h * s / 2 - 2 * s; }
+    else if (narrow) { const free = sv - c.card - 26 - NAV; s = Math.min(AW * .84 / l.w, free / vh * VH * .86 / l.h); y = at(NAV + free / 2); }
+    else { s = Math.min(AW * .42 / l.w, see * .76 / l.h); x = AW * (c.e.dataset.side === 'l' ? -.235 : .235); y = at((sv + NAV) / 2); }
     return { s, o: [x, y + (l.cy || 0) * s, 0] };
   };
   const inr = n => Math.round(n).toLocaleString('en-IN'), us = n => Math.round(n).toLocaleString('en-US');
   ch.forEach(c => { if (c.big) { c.to = +c.big.dataset.n; c.f = c.big.dataset.in ? inr : us; } });
-  let mx = 0, my = 0, sx = 0, sy = 0, mf = 0, seen = 0, bf = 0, bm = [0, 0], S = scrollY, t0 = performance.now(), T = 0, last = t0;
+  let mx = 0, my = 0, sx = 0, sy = 0, mf = 0, seen = 0, bf = 0, dead = 0, bm = [0, 0], S = scrollY, t0 = performance.now(), T = 0, last = t0;
   const move = e => { mx = e.clientX / vw * 2 - 1; my = 1 - e.clientY / vh * 2; if (!seen) { sx = mx; sy = my; } seen = performance.now(); };
   addEventListener('pointermove', move, { passive: true }); document.addEventListener('pointerleave', () => seen = 1);
   addEventListener('pointerdown', e => { move(e); if (!e.target.closest('a,button,input,#stops') && !still) { bf = 1; bm = [mx * AW / 2, my * VH / 2]; } }, { passive: true });
-  root.classList.add('gl'); let w0 = 0; const rs = () => { if (innerWidth !== w0 || innerWidth > 860) { w0 = innerWidth; size(); } }; addEventListener('resize', rs); size(); w0 = innerWidth; new ResizeObserver(() => ch.forEach(c => { const r = c.e.getBoundingClientRect(); c.top = r.top + scrollY; c.h = r.height; const k = c.e.querySelector('.card'); c.card = k ? k.offsetHeight : 0; })).observe(document.body);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = 1; root.classList.remove('gl'); }); root.classList.add('gl'); let w0 = 0; const rs = () => { if (innerWidth !== w0 || innerWidth > 860) { w0 = innerWidth; size(); } }; addEventListener('resize', rs); size(); w0 = innerWidth; new ResizeObserver(() => ch.forEach(c => { const r = c.e.getBoundingClientRect(); c.top = r.top + scrollY; c.h = r.height; const k = c.e.querySelector('.card'); c.card = k ? k.offsetHeight : 0; })).observe(document.body);
   const opaque = [...document.querySelectorAll('.solid')];
   const bgmix = k => Math.max(0, Math.min(1, (k - .42) / .16));
   function frame(now) {
-    requestAnimationFrame(frame); const gap = now - last, dt = Math.min(50, gap); last = now; if (!low && now - t0 > 3000 && gap < 400) { slow = gap > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { low = 1; size(); } } if (!still) T += dt * .0013;
+    if (dead) return; requestAnimationFrame(frame); const gap = now - last, dt = Math.min(50, gap); last = now; if (!low && now - t0 > 3000 && gap < 400) { slow = gap > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { low = 1; size(); } } if (!still) T += dt * .0013;
     S += (scrollY - S) * (still ? 1 : 1 - Math.exp(-dt / 90)); if (Math.abs(scrollY - S) > vh * 4) S = scrollY;
     if (opaque.some(o => { const r = o.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; })) return;
     let i = 0; while (i < ch.length - 1 && S >= ch[i + 1].top) i++;
     let A = ch[i], B = ch[Math.min(i + 1, ch.length - 1)], t = B === A ? 0 : Math.max(0, Math.min(1, (S - (B.top - vh)) / vh));
+    const T0 = t;
     const prog = c => Math.max(0, Math.min(1, (S - c.top) / Math.max(1, c.h - vh)));
     const intro = still ? 1 : Math.min(1, (now - t0) / 2100);
     let ka = A.k, pa = place(A), kb = B.k, pb = place(B), bg = [0, 1, 2].map(j => A.bg[j] + (B.bg[j] - A.bg[j]) * bgmix(t));
@@ -148,12 +152,13 @@
     bind(ka, 2, 4); bind(kb, 3, 5);
     gl.uniformMatrix3fv(U.RA, false, rotOf(A, ka)); gl.uniformMatrix3fv(U.RB, false, rotOf(intro < 1 && ka === 'dust' ? A : B, kb));
     gl.uniform3fv(U.OA, pa.o); gl.uniform3fv(U.OB, pb.o); gl.uniform3fv(U.EA, la.e); gl.uniform3fv(U.EB, lb.e); gl.uniform2f(U.V, AW, VH); gl.uniform2f(U.S, pa.s, pb.s); gl.uniform2f(U.W, la.amp || 0, lb.amp || 0);
-    gl.uniform2f(U.M, sx * AW / 2, sy * VH / 2); gl.uniform1f(U.t, t); gl.uniform1f(U.T, T * 1.6); gl.uniform1f(U.mf, mf * (still ? 0 : 1)); gl.uniform1f(U.bf, bf); gl.uniform2fv(U.bm, bm); gl.uniform1f(U.fl, still ? 0 : 1);
+    gl.uniform2f(U.M, sx * AW / 2, sy * VH / 2); gl.uniform1f(U.t, t); gl.uniform1f(U.T, T * 1.6); gl.uniform1f(U.mf, mf * (still ? 0 : 1)); gl.uniform1f(U.bf, bf); gl.uniform2fv(U.bm, bm); gl.uniform1f(U.fl, still ? 0 : narrow ? .5 : 1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-    if (!low) { gl.uniform1f(U.sh, 1); gl.uniform4f(U.sc, .02, .1, .07, .2); gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.enable(gl.BLEND); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N); }
-    gl.uniform1f(U.sh, 0); gl.enable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+    if (!low) { gl.uniform1f(U.sh, 1); gl.uniform4f(U.sc, .02, .1, .07, .2); gl.disable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST); gl.enable(gl.BLEND); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, N); }
+    gl.uniform1f(U.sh, 0); gl.enable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, N);
     // type that grows and counts with the scroll
-    const hp = Math.min(1.2, S / vh); if (nm[0]) nm[0].parentElement.style.visibility = i > 0 || t > .5 && intro === 1 ? 'hidden' : ''; if (nm.length && hp < 1.2) nm.forEach((e, j) => e.style.transform = `translate3d(${(narrow ? 0 : (j ? 1 : -1) * hp * 16)}vw,${-hp * 8}vh,0) scale(${1 + hp * .55})`);
+    const hp = Math.min(1.2, S / vh); if (nm[0]) nm[0].parentElement.style.visibility = i > 0 || t > .5 && intro === 1 ? 'hidden' : ''; if (nm.length && hp < 1.2) nm.forEach((e, j) => e.style.transform = `translate3d(${(narrow ? 0 : (j ? 1 : -1) * hp * 16)}vw,${-hp * 8}vh,0) scale(${1 + hp * (narrow ? .03 : .55)})`);
+    ch.forEach((c, j) => { if (!c.card) return; const o = j === i ? 1 - Math.min(1, T0 * 2.4) : j === i + 1 ? Math.max(0, Math.min(1, (T0 - .5) * 2.6)) : 1; if (c.o !== o) { c.o = o; c.e.querySelector('.card').style.opacity = o; } });
     ch.forEach(c => { if (!c.big) return; const k = still ? 1 : Math.max(0, Math.min(1, (S - c.top + vh * .75) / (vh * .75))), q = 1 - Math.pow(1 - k, 3); if (c.q === q) return; c.q = q; c.big.textContent = c.f(c.to * q); c.big.parentElement.style.transform = `scale(${.35 + .65 * q})`; });
   }
   requestAnimationFrame(frame);
