@@ -4,8 +4,8 @@ A fast one-page site. Plain HTML, CSS and JavaScript, with no build step.
 
 - `index.html` has all the text and links
 - `style.css` has the colours, type and layout
-- `script.js` draws the necklace chart and runs the Reel walkthrough
-- `assets/` has the fonts, portraits and link-preview image
+- `script.js` draws the pixel scenes, the timeline walk and the Reel walkthrough
+- `assets/` has the fonts, pixel art and link-preview image
 
 ## Publish on Vercel
 
@@ -15,4 +15,4 @@ A fast one-page site. Plain HTML, CSS and JavaScript, with no build step.
 
 Every change pushed to this repository goes live by itself.
 
-Fonts: Anybody and Hanken Grotesk, both under the SIL Open Font License.
+Fonts: Jersey 10 and Hanken Grotesk, both under the SIL Open Font License.
