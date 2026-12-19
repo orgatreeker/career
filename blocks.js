@@ -62,7 +62,7 @@
   };
   // look: size w/h used to fit the screen, block size, wave height, tilt, spin
   const look = {
-    dust: { w: 126, h: 125, e: [.9, .9, .9] }, face: { w: 126, h: 125, e: [1.02, 1.02, 5], yaw: 0 }, wave: { w: 158, h: 92, e: [1.25, 1.25, 1.25], amp: 5.5, rx: .62, yaw: .6, spin: .5 },
+    dust: { w: 126, h: 125, e: [.9, .9, .9] }, face: { w: 126, h: 125, e: [1.02, 1.02, 10], yaw: 0 }, wave: { w: 158, h: 92, e: [1.25, 1.25, 1.25], amp: 5.5, rx: .62, yaw: .6, spin: .5 },
     beads: { w: 100, h: 122, cy: 6, e: [1, 1, 1], yaw: -.35, spin: .7 }, coin: { w: 66, h: 66, e: [1.02, 1.02, 1.02], yaw: -.5, spin: 5.6, rx: .12 }, towers: { w: 54, h: 62, e: [.94, .94, .94], rx: .34, yaw: -.75, spin: .5 },
     phone: { w: 56, h: 84, e: [1.02, 1.02, 1.02], yaw: -.5, spin: .4, rx: .08 }, mail: { w: 128, h: 118, e: [.98, .98, .98], amp: 2.4, yaw: -.3, spin: .6 }
   };
