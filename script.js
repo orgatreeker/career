@@ -99,7 +99,7 @@ const palm = ['...nn..nn....', '.nnnnnnnnnn..', 'nn.ngnnngn.n.', 'n..nn.tn.nn..'
 // Story video loads only when asked for
 document.getElementById('watch').addEventListener('click', () => {
   const f = document.createElement('iframe');
-  f.src = 'https://drive.google.com/file/d/1lxS1CjvJ4qImVRP-i-BiqMJjbnVOQ6kJ/preview';
+  f.src = 'https://drive.google.com/file/d/1ziuh4nQcmHI-VaA_kl2RNioZ59xL25Aa/preview';
   f.title = 'Gopal Halder, my story'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
   document.getElementById('video').replaceChildren(f);
 });

@@ -47,6 +47,7 @@ h3{font-size:clamp(2rem,3vw,3rem);line-height:.86}
 .trio{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trio img{width:100%;height:auto}.trio img:first-child{grid-column:1/-1}
 .morehead{margin-top:clamp(64px,8vw,120px)}.shelf{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:clamp(18px,4vw,60px);margin-top:28px}
 .tap{display:block;position:relative;width:100%;aspect-ratio:9/16;padding:0;border:0;background:var(--deep);cursor:pointer;font:650 .95rem Hanken,sans-serif}.tap span{position:absolute;left:10px;bottom:10px;background:var(--pink);color:var(--green);padding:8px 12px}
+.tap.solo{max-width:340px;justify-self:center}.nums{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 26px;margin:22px 0}.nums b{display:block;font:400 2.6rem/.9 var(--disp);color:var(--rani)}
 .shelf b{display:block;font:400 2rem/.9 var(--disp);margin:16px 0 8px}.shelf p{line-height:1.4}.small{font-size:.95rem;margin-top:34px;max-width:38em}
 dialog{border:0;padding:0;background:none;max-width:min(94vw,1200px);max-height:92vh;margin:auto;overflow:visible}dialog::backdrop{background:#063322e6}
 dialog img{max-width:100%;max-height:calc(92vh - 60px);width:auto;height:auto;margin:0 auto}#shut{display:block;margin:0 0 10px auto;border:0;background:var(--pink);color:var(--green);font:650 1rem Hanken,sans-serif;padding:12px 20px;cursor:pointer}
@@ -131,6 +132,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:40px;background:var(--pink
   .bar{justify-content:space-between;gap:6px;font-size:.95rem;padding:0 16px}.me-link{display:none}.bar a{padding:16px 4px}
   .items{grid-template-columns:1fr 1fr}.items b{font-size:1.75rem}.items a>span:last-child{font-size:.95rem}
   .flip>:first-child{order:0}
+  .nums{grid-template-columns:repeat(2,auto)}.tap.solo{width:min(78vw,340px)}
   .shelf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:24px calc(var(--pad)*-1) 0;padding:0 var(--pad) 10px;scroll-padding:0 var(--pad);scrollbar-width:none;gap:16px}.shelf li{flex:0 0 66vw;scroll-snap-align:start}
   .end{min-height:130vh}.card .bye{font-size:30vw}
 }
