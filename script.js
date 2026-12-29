@@ -103,3 +103,10 @@ document.getElementById('watch').addEventListener('click', () => {
   f.title = 'Gopal Halder, my story'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
   document.getElementById('video').replaceChildren(f);
 });
+document.getElementById('see').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('watch')?.click();
+  // Pictures above load late and push the page down, so settle on the video a few times
+  const go = () => document.getElementById('video').scrollIntoView({ block: 'center', behavior: 'instant' });
+  go(); [150, 500, 1100].forEach(t => setTimeout(go, t));
+});

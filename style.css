@@ -58,6 +58,7 @@ main,.hero{overflow-x:clip}
 .giant{position:sticky;top:0;height:100vh;height:100svh;display:flex;justify-content:space-between;padding:19vh calc(var(--pad)*.55) 0;font-size:min(19.6vw,62vh);line-height:.66;color:var(--green);white-space:nowrap;margin-bottom:-100vh;margin-bottom:-100svh}
 .giant span{will-change:transform;transform-origin:0 0;height:.66em}.giant span+span{transform-origin:100% 0}
 .say,.hint{position:absolute;z-index:2;bottom:calc(100% - 100vh + 5vh);bottom:calc(100% - 100svh + 5vh);left:var(--pad);font-weight:550;width:19em;max-width:23vw;line-height:1.42}
+.see{display:inline-block;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;padding:4px 0;white-space:nowrap}
 .hint{left:auto;right:var(--pad);width:auto;text-align:right}
 .gl .me,.gl .end .me{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .me{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(60vw,700px);height:auto;bottom:calc(100% - 100vh);bottom:calc(100% - 100svh)}
