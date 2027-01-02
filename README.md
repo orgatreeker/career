@@ -1,16 +1,9 @@
-# Gopal Halder
+# gopalhalder.vercel.app
 
-My portfolio. A static site with no build step.
+My portfolio. Plain HTML, CSS and JavaScript, no build step.
 
-- `index.html` has all the words.
-- `style.css` has the layout and colours.
-- `blocks.js` draws about 7,000 blocks in WebGL and turns them from one shape into the next as you scroll.
-- `script.js` runs the timeline walk, the Reel walkthrough and the video.
-- `reels/` has the Reels, `shots/` has real screenshots, and `money-check/` is a working tool built with React.
-- `assets/face.bin` is my face as blocks: six bytes each for x, y, depth, red, green and blue.
-
-To see it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
-
-Vercel publishes every push to `main`.
-
-Fonts: Jersey 10 and Hanken Grotesk, both under the SIL Open Font License.
+- `index.html`, `style.css`, `script.js`: the home page. The white lettering and drawings are painted on canvas by the brush at the top of `script.js`.
+- `a/`: my photo, fonts, share picture and tab icon.
+- `reels/` and `shots/`: my Reels and the screenshots behind the numbers.
+- `briyo/` and `money-check/`: separate pages, with their own links.
+- `assets/`: files the Briyo page still uses.

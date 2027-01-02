@@ -1,112 +1,102 @@
-// Pixel art, drawn on small canvases and scaled up with hard edges
-const C = { g: '#0a4a33', d: '#063322', p: '#f7bed2', l: '#ffeef4', r: '#d10f5f', y: '#e9b44c', w: '#ffffff', k: '#2b1620', s: '#b5713f', t: '#8c5230', m: '#ef8fb2', o: '#f4d08a', n: '#2f7a55' };
-const unit = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 4;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pen = c => (x, y, w, h, f) => { c.fillStyle = C[f] || f; c.fillRect(Math.round(x), Math.round(y), w, h); };
-const stamp = (c, rows, x, y, flip) => rows.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { c.fillStyle = C[q]; c.fillRect(Math.round(x) + (flip ? r.length - 1 - i : i), Math.round(y) + j, 1, 1); } }));
-const palm = ['...nn..nn....', '.nnnnnnnnnn..', 'nn.ngnnngn.n.', 'n..nn.tn.nn..', '..n...t...n..', '......t......', '.....tt......', '.....t.......', '.....t.......', '....tt.......', '....t........'];
+{
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Walk through the timeline
-(() => {
-  const cv = document.getElementById('path'), list = document.getElementById('stops'), li = [...list.children], GH = 22, SH = 86;
-  const head = ['....kkkkkk....', '...kkkkkkkk...', '..kkkkkkkkkk..', '..kksssssskk..', '..ksssssssks..', '..sskssskssk..', '..ssssssssss..', '..kskkkkkksk..', '..kkkwwwwkkk..', '...kkkkkkkk...', '.....ssss.....'];
-  const torso = ['...gggggggg...', '..gggnwwnggg..', '..ggggggggggg.', '.gg.gggggg.gg.', '.ss.gggggg.ss.', '....gggggg....'];
-  const legs = [['....kkkkkk....', '....kkkkkk....', '....kk..kk....', '....kk..kk....', '....ww..ww....'], ['....kkkkkk....', '...kkk.kkk....', '..kkk...kkk...', '..kk.....kk...', '..ww.....ww...'], ['....kkkkkk....', '....kkkkk.....', '.....kkkk.....', '.....kkk......', '.....wwww.....']];
-  const props = [
-    r => { r(2, 18, 18, 4, 'y'); r(5, 14, 12, 4, 'y'); r(9, 7, 4, 7, 'y'); r(5, 4, 12, 3, 'y'); r(10, 0, 2, 4, 'r'); r(10, 1, 2, 2, 'o'); },
-    r => { r(2, 2, 18, 20, 'k'); r(4, 4, 14, 16, 'p'); r(8, 9, 6, 6, 'r'); r(7, 8, 3, 3, 'r'); r(12, 8, 3, 3, 'r'); r(9, 14, 4, 3, 'r'); },
-    r => { r(5, 10, 12, 2, 'y'); r(3, 12, 2, 6, 'y'); r(17, 12, 2, 6, 'y'); r(5, 18, 12, 3, 'y'); r(8, 3, 6, 7, 'r'); r(6, 5, 10, 3, 'r'); r(8, 4, 2, 2, 'p'); },
-    r => { r(1, 6, 20, 4, 'k'); r(5, 3, 12, 3, 'k'); r(5, 10, 12, 5, 'k'); r(19, 8, 2, 9, 'y'); r(18, 16, 4, 4, 'y'); },
-    r => { r(5, 0, 12, 22, 'k'); r(6, 2, 10, 17, 'l'); r(7, 4, 8, 3, 'g'); r(7, 13, 2, 4, 'g'); r(10, 11, 2, 6, 'r'); r(13, 9, 2, 8, 'y'); },
-    r => { r(1, 3, 20, 14, 'w'); r(1, 3, 20, 1, 'g'); r(1, 16, 20, 1, 'g'); r(1, 3, 1, 14, 'g'); r(20, 3, 1, 14, 'g'); r(5, 7, 12, 1, 'g'); r(5, 10, 8, 1, 'g'); r(14, 12, 4, 4, 'r'); r(14, 16, 1, 4, 'r'); r(17, 16, 1, 4, 'r'); },
-    r => { r(3, 8, 16, 14, 'r'); r(5, 10, 12, 10, 'p'); r(6, 2, 2, 6, 'k'); r(14, 2, 2, 6, 'k'); r(6, 1, 10, 2, 'k'); r(10, 13, 2, 5, 'r'); },
-    r => { r(0, 20, 22, 2, 'k'); [2, 2, 3, 6, 19, 9, 3].forEach((h, i) => r(1 + i * 3, 20 - h, 2, h, i === 4 ? 'r' : 'g')); },
-    r => { r(9, 4, 2, 18, 't'); r(2, 2, 18, 8, 'y'); r(20, 4, 2, 4, 'y'); r(4, 4, 12, 1, 'k'); r(4, 7, 9, 1, 'k'); }
-  ];
-  let W, u, frame = 0, last = -1, face = false, idle;
-  const size = () => { u = unit(); W = Math.ceil(innerWidth / u); cv.width = W; cv.height = SH; cv.style.width = W * u + 'px'; cv.style.height = SH * u + 'px'; };
-  function draw(walking) {
-    const c = cv.getContext('2d'), r = pen(c), cam = list.scrollLeft / u, gy = SH - GH; c.clearRect(0, 0, W, SH);
-    for (let i = -1; i < W / 70 + 2; i++) { const x = i * 70 - (cam * .25) % 70; for (let k = 0; k < 56; k++) { const h = Math.round(12 * Math.sin(Math.PI * k / 56)); r(x + k, gy - h - 4, 1, h + 4, 'p'); } }
-    for (let i = -1; i < W / 94 + 2; i++) { const x = i * 94 - (cam * .6) % 94 + 52; stamp(c, palm.map(q => q), x, gy - 11); r(x + 20, gy - 3, 10, 3, 'n'); r(x + 22, gy - 5, 5, 2, 'n'); }
-    r(0, gy, W, GH, 'g'); r(0, gy, W, 2, 'n');
-    for (let i = 0; i < W / 9 + 2; i++) { const x = i * 9 - cam % 9; r(x, gy + 5 + (Math.round((i * 9 + cam - cam % 9) / 9) * 5) % 13, 2, 1, 'n'); }
-    const mid = W / 2;
-    li.forEach((e, i) => { const x = (e.offsetLeft + e.offsetWidth / 2) / u - cam + 15; if (x > -30 && x < W + 30) { c.save(); c.translate(Math.round(x), gy - 22); props[i](pen(c)); c.restore(); } });
-    const y = gy - 22, f = walking ? 1 + frame % 2 : 0, bob = f === 2 ? 0 : f;
-    stamp(c, head, mid - 14, y + bob - bob, face); stamp(c, torso, mid - 14, y + 11, face); stamp(c, legs[f], mid - 14, y + 17, face);
+/* Paint brush: every stroke is a bundle of bristles that skip and streak */
+const NS = 'http://www.w3.org/2000/svg';
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+function plan(d, w, seed) {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d);
+  const L = p.getTotalLength(), st = Math.max(1.5, w / 9), n = Math.ceil(L / st), pts = [], r = rnd(seed), q = Math.round(Math.min(34, Math.max(7, w * .62)));
+  for (let i = 0; i <= n; i++) { const a = p.getPointAtLength(i * st), b = p.getPointAtLength(Math.min(L, i * st + 1)), c = p.getPointAtLength(Math.max(0, i * st - 1)), h = Math.hypot(b.x - c.x, b.y - c.y) || 1; pts.push([a.x, a.y, -(b.y - c.y) / h, (b.x - c.x) / h]); }
+  const hair = [...Array(q)].map((_, i) => { const o = (i + .5) / q * 2 - 1; return { o: o * w / 2, edge: Math.abs(o), from: r() * (1 + Math.abs(o) * 5), to: n - r() * (1 + Math.abs(o) * 6), f: .05 + r() * .09, ph: r() * 9, c: ['#fffdf8', '#fff8ee', '#f6ecdf', '#efe3d4'][Math.floor(r() * 4)], lw: w / q * (1.15 + r() * .8) }; });
+  return { pts, hair, n };
+}
+function lay(c, s, a, b) {
+  c.lineCap = 'round';
+  for (const h of s.hair) {
+    c.strokeStyle = h.c; c.lineWidth = h.lw; c.beginPath(); let on = false;
+    for (let i = Math.max(a, Math.ceil(h.from)); i <= Math.min(b, h.to); i++) {
+      const dry = Math.sin(i * h.f + h.ph) + Math.sin(i * h.f * 2.7 + h.ph * 3) * .6 + i / s.n * .35 > 1.5 - h.edge * .75;
+      const p = s.pts[i], x = p[0] + p[2] * h.o, y = p[1] + p[3] * h.o;
+      if (dry) on = false; else if (on) c.lineTo(x, y); else { c.moveTo(x, y); on = true; }
+    }
+    c.stroke();
   }
-  const at = () => { let b = 0, d = 1e9; li.forEach((e, i) => { const q = Math.abs(e.offsetLeft + e.offsetWidth / 2 - list.scrollLeft - list.clientWidth / 2); if (q < d) { d = q; b = i; } }); return b; };
-  const go = i => list.scrollTo({ left: li[i].offsetLeft + li[i].offsetWidth / 2 - list.clientWidth / 2, behavior: still ? 'auto' : 'smooth' });
-  const back = document.getElementById('back'), next = document.getElementById('next'), btn = () => { const i = at(); back.disabled = i === 0; next.disabled = i === li.length - 1; };
-  let acc = 0;
-  list.addEventListener('scroll', () => { const s = list.scrollLeft; if (last >= 0) { acc += Math.abs(s - last); if (s !== last) face = s < last; } last = s; frame = Math.floor(acc / (u * 5)); draw(true); clearTimeout(idle); idle = setTimeout(() => { draw(false); btn(); }, 130); });
-  back.onclick = () => go(Math.max(0, at() - 1)); next.onclick = () => go(Math.min(li.length - 1, at() + 1));
-  list.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); } if (e.key === 'ArrowLeft') { e.preventDefault(); back.click(); } });
-  let drag = null;
-  list.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { drag = [e.clientX, list.scrollLeft]; list.style.scrollSnapType = 'none'; } });
-  addEventListener('pointermove', e => { if (drag) list.scrollLeft = drag[1] - (e.clientX - drag[0]); });
-  addEventListener('pointerup', () => { if (drag) { drag = null; go(at()); setTimeout(() => list.style.scrollSnapType = '', 600); } });
-  size(); draw(false); btn(); addEventListener('resize', () => { size(); draw(false); });
-})();
+}
+function paint(cv, view, strokes, speed, fit) {
+  const plans = strokes.map(([d, w], i) => plan(d, w, 77 + i * 131)); let done = false, raf = 0, W = 0;
+  const ready = () => { const b = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); W = b.width; cv.width = Math.round(b.width * k); cv.height = Math.round(b.height * k); const c = cv.getContext('2d'); let sx = cv.width / view[0], sy = cv.height / view[1]; if (!fit) sx = sy = Math.min(sx, sy); c.setTransform(sx, 0, 0, sy, (cv.width - view[0] * sx) / 2, (cv.height - view[1] * sy) / (fit === 'name' ? 1 : 2)); return c; };
+  const all = () => { const c = ready(); plans.forEach(s => lay(c, s, 0, s.n)); done = true; };
+  const go = () => {
+    if (done || raf) return; if (still) return all();
+    const c = ready(); let k = 0, at = 0, last = 0;
+    const tick = t => { const dt = Math.min(50, t - (last || t)); last = t; let left = Math.max(1, dt * speed); while (left > 0 && k < plans.length) { const s = plans[k], unit = Math.max(1.5, strokes[k][1] / 9), to = Math.min(s.n, at + Math.ceil(left / unit)); lay(c, s, at, to); left -= (to - at + 1) * unit; at = to; if (at >= s.n) { k++; at = 0; } } if (k < plans.length) raf = requestAnimationFrame(tick); else { done = true; raf = 0; } };
+    raf = requestAnimationFrame(tick);
+  };
+  new ResizeObserver(() => { if ((done || raf) && Math.abs(cv.getBoundingClientRect().width - W) > 1) { cancelAnimationFrame(raf); raf = 0; all(); } }).observe(cv);
+  return go;
+}
+const seenOnce = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.go(); seenOnce.unobserve(e.target); } }), { threshold: .3 });
 
-// Reel with notes that follow the video
-(() => {
-  const $ = id => document.getElementById(id), v = $('vid'), scrub = $('scrub'), play = $('play'), cover = $('cover'), END = 43;
-  const beats = [
-    [0, 'The hook', 'Job, salary and city are on screen in the first second. A salary that sounds too high makes people stop, because they want to argue with it.'],
-    [1, 'Fast cuts', 'Kitchen, mirror, car. The shot changes about every second, so nobody gets long enough to feel bored and swipe.'],
-    [6, 'The product appears', "The budget sheet opens at six seconds. It's already being used, so it feels like part of the story and not an ad."],
-    [13, 'Numbers land on the voice', 'Each amount is typed as the voice says it. People stay to see what is left at the end.'],
-    [19, 'A quick break', 'A gym clip drops in for two seconds, so the sheet never sits still for too long.'],
-    [35, 'A line that feels real', '"For my Mom" sits between the Bali trip and the emergency fund. Small lines like this make people believe the sheet.'],
-    [40, 'One next step', 'A single line says where to find the template. Asking for a like, a follow and a click together would lose all three.']
-  ];
-  let cur = -1, raf = 0;
-  const pct = t => Math.min(100, t / END * 100) + '%';
-  function show(t) {
-    let b = 0; beats.forEach((x, i) => { if (t >= x[0]) b = i; });
-    $('sec').textContent = Math.floor(t); scrub.style.setProperty('--p', pct(t));
-    scrub.setAttribute('aria-valuetext', Math.floor(t) + ' seconds, ' + beats[b][1]);
-    if (b !== cur) { cur = b; $('bt').textContent = beats[b][1]; $('bp').textContent = beats[b][2]; }
-  }
-  const tick = () => { scrub.value = v.currentTime; show(v.currentTime); raf = requestAnimationFrame(tick); };
-  const toggle = () => { if (v.paused) { if (v.ended) v.currentTime = 0; hush(v); v.play(); } else v.pause(); };
-  v.addEventListener('play', () => { cancelAnimationFrame(raf); tick(); play.textContent = 'Pause'; cover.classList.add('on'); cover.setAttribute('aria-label', 'Pause the Reel'); });
-  v.addEventListener('pause', () => { cancelAnimationFrame(raf); play.textContent = 'Play'; cover.classList.remove('on'); cover.setAttribute('aria-label', 'Play the Reel'); });
-  play.onclick = cover.onclick = toggle;
-  const seek = t => { v.currentTime = t; scrub.value = t; show(+t); };
-  scrub.addEventListener('input', () => seek(+scrub.value));
-  beats.slice(2).forEach(b => {
-    const e = document.createElement('button'); e.type = 'button'; e.textContent = b[0] + 's'; e.style.left = pct(b[0]);
-    e.setAttribute('aria-label', 'Go to ' + b[0] + ' seconds, ' + b[1]); e.onclick = () => seek(b[0] + .05); $('ticks').append(e);
-  });
-  show(0);
-  new IntersectionObserver(e => { if (!e[0].isIntersecting) v.pause(); }).observe(document.querySelector('.stage'));
+/* My name, painted over the photo */
+paint($('name'), [1000, 430], [
+  ['M214 150 C160 92 62 118 54 204 C48 288 152 296 200 222 L214 132 C224 240 224 330 190 374 C152 418 84 404 60 356', 50],
+  ['M352 124 C262 120 246 284 338 290 C436 294 444 126 346 124', 50],
+  ['M500 128 C506 230 504 320 498 408', 50], ['M504 190 C530 104 668 104 662 206 C656 302 540 304 504 246', 50],
+  ['M856 150 C796 96 706 132 704 210 C702 296 806 298 850 216', 50], ['M860 124 C854 196 856 262 896 286', 50],
+  ['M958 22 C952 120 946 214 958 284', 50]
+], 2.3, 'name')();
 
-  // Shelf: plays silently while you can see it, one tap gives sound
-  const taps = [...document.querySelectorAll('.tap')];
-  function hush(keep) { taps.forEach(t => { const x = t.firstElementChild; if (x !== keep) { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }); if (keep !== v) v.pause(); }
-  const seen = new IntersectionObserver(es => es.forEach(e => { const x = e.target.firstElementChild; if (e.intersectionRatio > .6 && !still) x.play().catch(() => {}); else x.pause(); }), { threshold: [0, .61] });
-  taps.forEach(t => { seen.observe(t); const x = t.firstElementChild; t.onclick = () => { if (x.muted || x.paused) { hush(x); x.muted = false; x.currentTime = 0; x.play(); t.lastElementChild.textContent = 'Sound on'; } else { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }; });
+/* Rings round the numbers */
+document.querySelectorAll('.ring span').forEach(s => { const c = document.createElement('canvas'); c.ariaHidden = 'true'; s.append(c); c.go = paint(c, [400, 150], [['M330 22 C210 2 40 14 18 72 C2 130 170 146 260 138 C370 128 410 86 372 46 C340 16 230 10 150 20', 7]], 1.6, 'x'); seenOnce.observe(c); });
 
-  // Real screenshots open full size
-  const box = $('box'), big = $('big');
-  document.querySelectorAll('.proof').forEach(p => p.onclick = () => { big.src = p.dataset.img; big.alt = p.dataset.alt; box.showModal(); });
-  $('shut').onclick = () => box.close(); box.addEventListener('click', e => { if (e.target === box) box.close(); });
-})();
+/* Drawings */
+const dot = (x, y, r) => `M${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y}`;
+const chain = []; for (let i = 0; i <= 14; i++) { const t = Math.PI * (i / 14), x = 250 - Math.cos(t) * 185, y = 40 + Math.sin(t) * 265; if (i !== 7) chain.push([dot(x, y, 12), 9]); }
+const art = {
+  necklace: [[500, 500], [...chain, [dot(250, 318, 13), 9], ['M250 352 C226 312 158 326 164 378 C170 424 224 446 250 478 C276 446 330 424 336 378 C342 326 274 312 250 352', 20], ['M214 372 C204 380 204 394 212 404', 9]]],
+  mail: [[500, 500], [['M70 170 L432 150 L446 388 L84 404 L70 168', 20], ['M76 176 C150 236 206 276 262 296 C320 262 376 212 430 158', 18], ['M90 396 L206 282', 11], ['M440 380 L318 272', 11], ['M28 232 L52 231', 11], ['M8 290 L56 288', 11], ['M30 346 L60 344', 11], [dot(426, 128, 24), 22]]],
+  /* aramandi: heels together, knees out, one arm up */
+  dance: [[500, 560], [
+    [dot(250, 96, 34), 14], [dot(250, 46, 13), 15], ['M250 132 L250 158', 15],
+    ['M206 168 C236 158 268 158 296 168 L280 276 C262 284 240 284 222 276 L206 168', 16],
+    ['M208 170 C160 176 120 160 96 128 C100 96 128 70 158 44', 17], ['M158 44 L146 22 M158 44 L164 18 M158 44 L180 30', 8],
+    ['M294 170 C340 186 384 190 430 176', 17], ['M430 176 L456 160 M430 176 L460 176 M430 176 L454 192', 8],
+    ['M226 282 C176 292 118 316 82 356 C124 398 180 428 226 470', 20], ['M276 282 C326 292 384 316 420 356 C378 398 322 428 276 470', 20],
+    ['M250 290 C238 330 236 372 250 410 C264 372 262 330 250 290', 10], ['M250 302 L214 384 M250 302 L286 384', 8],
+    ['M228 472 C196 482 162 486 130 484', 17], ['M274 472 C306 482 340 486 372 484', 17],
+    ['M218 444 L238 456 M284 444 L264 456', 8], ['M40 522 C170 510 330 530 464 516', 13]]]
+};
+document.querySelectorAll('.art').forEach(c => { const [v, s] = art[c.dataset.art]; c.go = paint(c, v, s.flatMap(([d, w]) => d.split(/(?=M)/).map(x => [x.trim(), w])), 1.9); seenOnce.observe(c); });
 
-// Story video loads only when asked for
-document.getElementById('watch').addEventListener('click', () => {
-  const f = document.createElement('iframe');
-  f.src = 'https://drive.google.com/file/d/1ziuh4nQcmHI-VaA_kl2RNioZ59xL25Aa/preview';
-  f.title = 'Gopal Halder, my story'; f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
-  document.getElementById('video').replaceChildren(f);
-});
-document.getElementById('see').addEventListener('click', e => {
-  e.preventDefault();
-  document.getElementById('watch')?.click();
-  // Pictures above load late and push the page down, so settle on the video a few times
-  const go = () => document.getElementById('video').scrollIntoView({ block: 'center', behavior: 'instant' });
-  go(); [150, 500, 1100].forEach(t => setTimeout(go, t));
-});
+/* The Reel and its notes */
+const v = $('vid'), scrub = $('scrub'), play = $('play'), cover = $('cover');
+const beats = [
+  [0, 'The hook', 'Job, salary and city are on screen in the first second. A salary that sounds too high makes people stop, because they want to argue with it.'],
+  [1, 'Fast cuts', 'Kitchen, mirror, car. The shot changes about every second, so nobody gets long enough to feel bored and swipe.'],
+  [6, 'The product appears', "The budget sheet opens at six seconds. It's already being used, so it feels like part of the story and not an ad."],
+  [13, 'Numbers land on the voice', 'Each amount is typed as the voice says it. People stay to see what is left at the end.'],
+  [19, 'A quick break', 'A gym clip drops in for two seconds, so the sheet never sits still for too long.'],
+  [35, 'A line that feels real', '"For my Mom" sits between the Bali trip and the emergency fund. Small lines like this make people believe the sheet.'],
+  [40, 'One next step', 'A single line says where to find the template. Asking for a like, a follow and a click together would lose all three.']
+];
+let cur = -1, raf = 0;
+beats.forEach(b => { const e = document.createElement('button'); e.type = 'button'; e.textContent = b[0] + 's'; e.setAttribute('aria-label', 'Go to ' + b[0] + ' seconds, ' + b[1]); e.onclick = () => seek(b[0] + .05); $('ticks').append(e); });
+const show = t => { let b = 0; beats.forEach((x, i) => { if (t >= x[0]) b = i; }); $('sec').textContent = Math.floor(t); if (b !== cur) { cur = b; $('bt').textContent = beats[b][1]; $('bp').textContent = beats[b][2]; [...$('ticks').children].forEach((e, i) => e.setAttribute('aria-current', i === b)); } };
+const seek = t => { v.currentTime = t; scrub.value = t; show(+t); };
+const tick = () => { scrub.value = v.currentTime; show(v.currentTime); raf = requestAnimationFrame(tick); };
+const taps = [...document.querySelectorAll('.tap')];
+const hush = keep => { taps.forEach(t => { const x = t.firstElementChild; if (x !== keep) { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }); if (keep !== v) v.pause(); };
+v.addEventListener('play', () => { cancelAnimationFrame(raf); tick(); play.textContent = 'Pause'; cover.classList.add('on'); cover.setAttribute('aria-label', 'Pause the Reel'); });
+v.addEventListener('pause', () => { cancelAnimationFrame(raf); play.textContent = 'Play'; cover.classList.remove('on'); cover.setAttribute('aria-label', 'Play the Reel'); });
+play.onclick = cover.onclick = () => { if (v.paused) { hush(v); v.play(); } else v.pause(); };
+scrub.addEventListener('input', () => seek(+scrub.value)); show(0);
+new IntersectionObserver(e => { if (!e[0].isIntersecting) v.pause(); }).observe(document.querySelector('.stage'));
+const near = new IntersectionObserver(es => es.forEach(e => { const x = e.target.firstElementChild; if (e.intersectionRatio > .5 && !still) x.play().catch(() => {}); else x.pause(); }), { threshold: [0, .51] });
+taps.forEach(t => { near.observe(t); const x = t.firstElementChild; t.onclick = () => { if (x.muted || x.paused) { hush(x); x.muted = false; x.currentTime = 0; x.play(); t.lastElementChild.textContent = 'Sound on'; } else { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }; });
+
+/* Real screenshots, full size */
+const box = $('box');
+document.querySelectorAll('.proof').forEach(p => p.onclick = () => { $('big').src = p.dataset.img; $('big').alt = p.dataset.alt; box.showModal(); });
+$('shut').onclick = () => box.close(); box.addEventListener('click', e => { if (e.target === box) box.close(); });
+}
