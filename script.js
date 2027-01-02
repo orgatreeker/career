@@ -156,7 +156,19 @@ play.onclick = cover.onclick = () => { if (v.paused) { hush(v); v.play(); } else
 scrub.addEventListener('input', () => seek(+scrub.value)); show(0);
 new IntersectionObserver(e => { if (!e[0].isIntersecting) v.pause(); }).observe(document.querySelector('.stage'));
 const near = new IntersectionObserver(es => es.forEach(e => { const x = e.target.firstElementChild; if (e.intersectionRatio > .5 && !still) x.play().catch(() => {}); else x.pause(); }), { threshold: [0, .51] });
-taps.forEach(t => { near.observe(t); const x = t.firstElementChild; t.onclick = () => { if (x.muted || x.paused) { hush(x); x.muted = false; x.currentTime = 0; x.play(); t.lastElementChild.textContent = 'Sound on'; } else { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }; });
+taps.forEach(t => { near.observe(t); const x = t.firstElementChild; t.onclick = () => { if (x.muted || x.paused) { iv.pause(); hush(x); x.muted = false; x.currentTime = 0; x.play(); t.lastElementChild.textContent = 'Sound on'; } else { x.muted = true; t.lastElementChild.textContent = 'Tap for sound'; } }; });
+
+/* My intro, played right here */
+const iv = $('iv'), ivgo = $('ivgo');
+const parts = [[0, 'The boy who stopped dancing'], [15, "Hi, I'm Gopal"], [25, 'A jewellery page at 17'], [60, 'The mistake that taught me most'], [86, 'A template becomes a business'], [110, 'Why marketing'], [132, 'Starting again, with proof'], [150, 'What I bring to a team']];
+const begin = at => { if (at !== undefined) iv.currentTime = at; hush(iv); v.pause(); ivgo.hidden = true; iv.controls = true; iv.play().catch(() => {}); };
+parts.forEach(([at, name]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}</b><span></span>`; b.lastChild.textContent = name; b.onclick = () => { begin(at); iv.parentElement.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }; li.append(b); $('jump').append(li); });
+iv.addEventListener('timeupdate', () => [...$('jump').children].forEach((li, i) => li.firstChild.setAttribute('aria-current', iv.currentTime >= parts[i][0] && iv.currentTime < (parts[i + 1] || [1e9])[0])));
+iv.addEventListener('ended', () => { ivgo.hidden = false; iv.controls = false; iv.currentTime = 0; });
+ivgo.onclick = () => begin();
+for (const x of [v, ...taps.map(t => t.firstElementChild)]) x.addEventListener('volumechange', () => { if (!x.muted && !x.paused) iv.pause(); });
+v.addEventListener('play', () => iv.pause());
+document.querySelectorAll('.watch').forEach(w => w.addEventListener('click', e => { e.preventDefault(); begin(); iv.parentElement.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); }));
 
 /* Real screenshots, full size */
 const box = $('box');

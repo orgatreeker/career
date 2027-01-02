@@ -18,16 +18,27 @@
 </head>
 <body>
 <header class="hero" id="top">
-  <nav aria-label="Sections"><a href="#reels">Reels</a><a href="#pages">Pages</a><a href="#can">Skills</a><a href="#about">About</a><a href="#hello">Say hello</a></nav>
+  <nav aria-label="Sections"><a class="watch" href="#intro">Intro</a><a href="#reels">Reels</a><a href="#pages">Pages</a><a href="#can">Skills</a><a href="#about">About</a><a href="#hello">Say hello</a></nav>
   <div class="intro">
     <p class="hi">Hi, I'm Gopal. I write Reels, grow pages and make people stop scrolling.</p>
     <p class="sub">I have a maths degree and a blue bandana. I use both.</p>
-    <button type="button" id="again" hidden>Stick them back on</button>
+    <p class="go"><a class="watch" href="#intro">Watch my intro</a><button type="button" id="again" hidden>Restick</button></p>
   </div>
   <figure class="me" id="me"><img src="a/me3.webp" width="987" height="786" alt="Gopal looking into the camera in a blue paisley bandana, a white vest and a silver heart locket" fetchpriority="high"></figure>
   <h1><span class="sr">Gopal Halder</span><canvas id="name" aria-hidden="true"></canvas></h1>
 </header>
 <main>
+
+<section class="band peach" id="intro">
+  <div class="two">
+    <div>
+      <h2>Three minutes with me, and you'll know if we'd get along</h2>
+      <p>The dancing, the page I sold at 18, the mistakes, and the numbers from starting again. Press play, or jump to the part you want.</p>
+      <ol class="jump" id="jump"></ol>
+    </div>
+    <div class="tv"><video id="iv" src="intro/gopal.mp4" poster="intro/poster.webp" playsinline preload="none" aria-label="Gopal introduces himself, 2 minutes 46 seconds"></video><button type="button" id="ivgo" aria-label="Play my intro"><span></span><b>Play my intro, 2:46</b></button></div>
+  </div>
+</section>
 
 <section class="band blue big" id="reels">
   <div class="two">
@@ -155,7 +166,7 @@
     <h2>Say hello</h2>
     <p>If something here made you curious, write to me. I read everything.</p>
     <p><a class="mail" href="mailto:iamgopalhalderofficial@gmail.com?subject=Hello%20Gopal">iamgopalhalderofficial<wbr>@gmail.com</a></p>
-    <p class="links"><a href="https://www.linkedin.com/in/gopy">LinkedIn</a><a href="https://www.instagram.com/glassbodywellness/">The Glass Body, my newest page</a><a href="https://drive.google.com/file/d/1ziuh4nQcmHI-VaA_kl2RNioZ59xL25Aa/view">My story on video</a></p>
+    <p class="links"><a href="https://www.linkedin.com/in/gopy">LinkedIn</a><a href="https://www.instagram.com/glassbodywellness/">The Glass Body, my newest page</a><a class="watch" href="#intro">Watch my intro</a></p>
   </div>
 </section>
 </main>
