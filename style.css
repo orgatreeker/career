@@ -21,7 +21,11 @@ nav a{font-weight:600;font-size:18px;text-decoration:none;padding:10px 0}nav a:h
 .intro{position:absolute;z-index:3;left:max(4vw,16px);top:clamp(92px,15vh,150px);width:min(33vw,460px)}
 .hi{font-size:clamp(25px,2.9vw,42px);line-height:1.12;font-weight:700}
 .sub{margin-top:14px;max-width:20em}
-.me{position:absolute;z-index:1;bottom:0;right:-3vw;height:96%;width:auto;max-width:none}
+.me{margin:0;position:absolute;z-index:1;bottom:0;right:-3vw;height:96%;width:auto;max-width:none}
+.me{aspect-ratio:987/786}.me img{width:100%;height:100%}
+.st{position:absolute;padding:0;border:0;background:none;touch-action:manipulation;cursor:grab;will-change:transform}.st:active{cursor:grabbing}
+.st canvas{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none}
+#again{margin-top:18px;min-height:46px;padding:8px 16px;border:2px solid;background:var(--coral);font-weight:700}#again[hidden]{display:block;visibility:hidden}
 h1{position:absolute;z-index:2;left:0;width:76vw;bottom:0;height:43%;pointer-events:none}
 #name{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 7px rgb(30 8 4/.55))}
 
@@ -79,7 +83,7 @@ dialog{border:10px solid var(--paste);padding:0;background:#111;max-width:min(94
   nav{gap:0 18px;padding-top:8px}nav a{font-size:17px}
   .hero{height:auto;min-height:0;max-height:none;padding-bottom:0}
   .intro{position:relative;top:0;left:0;width:auto;padding:16px 16px 0}.hi{font-size:31px}.sub{max-width:none}
-  .me{position:relative;right:auto;height:auto;width:124vw;margin:10px 0 0 -17vw}
+  .me{position:relative;right:auto;height:auto;width:124vw;margin:-38px 0 0 -17vw}
   h1{width:auto;right:0;height:38vw}
   .two,.two:has(>.art:first-child),.month,.stage,.wide{grid-template-columns:minmax(0,1fr)}
   .flip>.shot,.month>.shot{order:0}

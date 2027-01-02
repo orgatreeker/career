@@ -47,6 +47,69 @@ paint($('name'), [1000, 430], [
   ['M958 22 C952 120 946 214 958 284', 50]
 ], 2.3, 'name')();
 
+/* Stickers on my photo: they peel off by themselves, and you can peel or move them too */
+const me = $('me'), again = $('again'), K = '#260a0c';
+const poly = (n, a, b) => { const p = new Path2D(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? b : a, t = i * Math.PI / n - Math.PI / 2; p[i ? 'lineTo' : 'moveTo'](100 + r * Math.cos(t), 100 + r * Math.sin(t)); } p.closePath(); return p; };
+const disc = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); return p; };
+const word = (c, t, y, size, f = 'Shantell') => { c.fillStyle = K; c.font = `800 ${size}px ${f},Hanken,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 100, y); };
+const daisy = new Path2D(); for (let i = 0; i < 6; i++) daisy.addPath(disc(100 + 38 * Math.cos(i * 1.0472), 100 + 38 * Math.sin(i * 1.0472), 27));
+const line = (c, d, w) => { c.strokeStyle = K; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke(new Path2D(d)); };
+const kinds = {
+  cool: [disc(100, 100, 66), '#ffc931', c => { c.fillStyle = K; c.fill(new Path2D('M40 78 H160 L154 104 C150 120 116 120 110 100 L104 88 H96 L90 100 C84 120 50 120 46 104 Z')); c.fillStyle = '#fff'; c.fill(new Path2D('M56 84 H70 L62 102 H55 Z M118 84 H132 L124 102 H117 Z')); line(c, 'M72 132 C88 148 116 146 130 126', 7); }],
+  views: [poly(14, 76, 62), '#ffc931', c => { word(c, '1.5M', 92, 42); word(c, 'views', 122, 23); }],
+  heart: [new Path2D('M100 162 C30 112 28 82 38 62 C52 36 88 40 100 68 C112 40 148 36 162 62 C172 82 170 112 100 162 Z'), '#ff6f9c', c => { c.strokeStyle = '#fff'; c.lineWidth = 9; c.lineCap = 'round'; c.stroke(new Path2D('M56 84 C54 72 60 64 68 62')); }],
+  play: [new Path2D('M40 46 H160 V154 H40 Z'), '#fff8ee', c => { c.fillStyle = '#f2472f'; c.fill(new Path2D('M40 46 H160 V72 H40 Z')); c.fillStyle = K; c.fill(new Path2D('M82 84 L128 113 L82 142 Z')); c.fillStyle = '#fff8ee'; for (let i = 0; i < 4; i++) c.fillRect(50 + i * 29, 53, 15, 12); }],
+  rupee: [disc(100, 100, 62), '#8fe0b8', c => { c.strokeStyle = K; c.lineWidth = 4; c.stroke(disc(100, 100, 50)); line(c, 'M78 74 H124 M78 92 H124 M88 74 C118 72 118 110 82 110 L114 134', 9); }],
+  pi: [new Path2D('M100 34 L166 100 L100 166 L34 100 Z'), '#b9a5ff', c => line(c, 'M68 84 C74 74 84 78 132 78 M88 80 C88 104 84 116 74 126 M116 80 C112 108 112 126 130 124', 11)],
+  daisy: [daisy, '#fff8ee', c => { c.fillStyle = '#ffd9e6'; c.fill(daisy); c.fillStyle = '#ffc931'; c.fill(disc(100, 100, 23)); line(c, 'M92 95 V98 M108 95 V98 M92 106 C97 112 104 112 108 106', 4); }],
+  hi: [new Path2D('M34 48 H166 V128 H104 L76 160 L78 128 H34 Z'), '#7cc4ff', c => word(c, 'hi!', 92, 56)],
+  bolt: [new Path2D('M114 26 L52 110 H94 L80 174 L150 82 H106 Z'), '#ff8a3c', () => {}]
+};
+/* kind, x, y, size, tilt, peel direction, leaves by itself? */
+const spots = [['cool', .37, .35, .2, -12, 24, 1], ['daisy', .61, .43, .17, 10, -28, 1], ['heart', .3, .55, .16, -10, 36, 1], ['views', .47, .22, .21, 8, -16, 1], ['pi', .47, .52, .14, 12, 30, 1], ['play', .7, .55, .16, -7, -34, 1], ['rupee', .745, .73, .15, 9, 20, 1], ['hi', .69, .17, .17, 7, -22, 0], ['bolt', .9, .86, .15, 12, -30, 0]];
+if (innerWidth <= 800) { Object.assign(spots[6], [, .31, .12]); Object.assign(spots[8], [, .84, .56]); }
+const ease = x => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
+const run = (ms, f) => new Promise(ok => { const t0 = performance.now(), go = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)); f(p); p < 1 ? requestAnimationFrame(go) : ok(); }; requestAnimationFrame(go); });
+let stuck = [], round = 0;
+function sticker([kind, x, y, size, tilt, dir, auto]) {
+  const el = document.createElement('button'), front = document.createElement('canvas'), back = document.createElement('canvas'), [shape, fill, art] = kinds[kind];
+  el.type = 'button'; el.className = 'st'; el.setAttribute('aria-label', 'Peel off a sticker'); el.style.cssText = `left:${(x - size / 2) * 100}%;top:${y * 100}%;width:${size * 100}%;aspect-ratio:1;`;
+  for (const cv of [front, back]) {
+    cv.width = cv.height = 360; const c = cv.getContext('2d'); c.scale(1.8, 1.8); c.translate(100, 100); c.rotate((tilt - dir) * Math.PI / 180); c.translate(-100, -100); c.lineJoin = 'round'; c.lineWidth = 17;
+    if (cv === front) { c.shadowColor = 'rgb(20 5 5/.45)'; c.shadowBlur = 9; c.shadowOffsetY = 4; c.fillStyle = c.strokeStyle = '#fff'; c.stroke(shape); c.shadowColor = 'transparent'; c.fill(shape); c.fillStyle = fill; c.fill(shape); art(c); }
+    else { const g = c.createLinearGradient(0, 20, 0, 180); g.addColorStop(0, '#cfc6bd'); g.addColorStop(.5, '#f4efe9'); g.addColorStop(1, '#ffffff'); c.fillStyle = c.strokeStyle = g; c.stroke(shape); c.fill(shape); }
+  }
+  el.append(front, back);
+  const s = { el, auto, dx: 0, dy: 0, off: false, f: 0, w: 0 };
+  const set = (f, rx = 0, ry = 0, rot = 0) => { s.f = f; const S = el.clientWidth; front.style.clipPath = `inset(0 0 ${f * 100}% 0)`; back.style.clipPath = `inset(${(1 - f) * 100}% 0 0 0)`; back.style.transform = `matrix(1,0,0,-1,0,${2 * S * (1 - f)})`; back.style.opacity = f > .002 ? 1 : 0; el.style.transform = `translate(${s.dx + rx}px,calc(-50% + ${s.dy + ry}px)) rotate(${dir + rot}deg)`; };
+  s.set = set; set(0);
+  s.peel = async () => {
+    if (s.off) return; s.off = true; el.disabled = true; const me0 = round, from = s.f, side = dir > 0 ? 1 : -1;
+    await run(620, p => set(from + (1 - from) * ease(p), 0, -14 * ease(p))); if (me0 !== round) return;
+    const fall = me.clientHeight * 1.25;
+    await run(900, p => set(1, side * 150 * p, -14 - 90 * p + fall * p * p * 1.1, side * 200 * p));
+    el.style.visibility = 'hidden'; if (me0 === round && stuck.every(q => q.off)) again.hidden = false;
+  };
+  let hold = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || s.off) return; el.setPointerCapture(e.pointerId); hold = [e.clientX - s.dx, e.clientY - s.dy, false]; set(.28); el.style.zIndex = 5; });
+  el.addEventListener('pointermove', e => { if (!hold) return; const a = e.clientX - hold[0], b = e.clientY - hold[1]; if (Math.hypot(a - s.dx, b - s.dy) > 5) hold[2] = true; if (hold[2]) { s.dx = a; s.dy = b; set(.28); } });
+  const drop = () => { if (hold) { s.moved = hold[2]; hold = null; if (s.moved) run(220, p => set(.28 * (1 - p))); } };
+  el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', () => { drop(); if (!s.off) set(0); });
+  el.addEventListener('click', () => { if (s.moved) { s.moved = false; return; } if (still) { s.off = true; el.style.visibility = 'hidden'; if (stuck.every(q => q.off)) again.hidden = false; } else s.peel(); });
+  me.append(el); return s;
+}
+async function stick(first) {
+  const mine = ++round; again.hidden = true; stuck.forEach(s => s.el.remove());
+  stuck = spots.filter(s => !still || !s[6]).map(sticker);
+  if (still) return;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  if (!first) { stuck.forEach((s, i) => { s.el.style.visibility = 'hidden'; setTimeout(() => { if (mine === round) { s.el.style.visibility = ''; run(260, p => s.set(.5 * (1 - p))); } }, i * 110); }); await wait(1100); }
+  await wait(1700);
+  for (const s of stuck) { if (mine !== round) return; if (s.auto && !s.off) { s.peel(); await wait(520); } }
+}
+again.onclick = () => stick(false);
+Promise.race([Promise.all([document.fonts.load('800 40px Shantell', '1.5M views hi!'), me.firstElementChild.decode?.().catch(() => {})]), new Promise(r => setTimeout(r, 2500))]).then(() => stick(true));
+
 /* Rings round the numbers */
 document.querySelectorAll('.ring span').forEach(s => { const c = document.createElement('canvas'); c.ariaHidden = 'true'; s.append(c); c.go = paint(c, [400, 150], [['M330 22 C210 2 40 14 18 72 C2 130 170 146 260 138 C370 128 410 86 372 46 C340 16 230 10 150 20', 7]], 1.6, 'x'); seenOnce.observe(c); });
 
